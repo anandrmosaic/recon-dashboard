@@ -152,19 +152,13 @@ def refresh_data():
             data['ups_claims']['lost_analysis'] = {'periods': [], 'totals': {}, 'unmatched': {'count': 0, 'lost_qty': 0}}
 
         # ── ShipBob D2C Claims ────────────────────────────────────────────────
-        # Always reads from the "ShipBob D2C Claims" Sheets tab.
-        # To update: run "Sync to Dashboard.bat" in G:\My Drive\Shibob D2C Claim\
-        # (writes all 17 columns from the latest Excel), then hit Refresh here.
-        try:
-            d2c_tab = CONFIG.get('shipbob_d2c_tab', 'ShipBob D2C Claims')
-            d2c = get_shipbob_d2c_data(creds, RECON_ID, d2c_tab)
-            data['shipbob_d2c'] = d2c
-            print(f"[Data] ShipBob D2C loaded: {len(d2c.get('rows', []))} claim rows")
-        except Exception as e:
-            print(f"[Data] ShipBob D2C failed: {e}")
-            refresh_errors.append(f"ShipBob D2C: {e}")
-            data['shipbob_d2c'] = {'rows': [], 'monthly': {}, 'kpis': {}, 'months': [], 'channels': {},
-                                   'pivot1': {}, 'pivot1_months': []}
+        # Not loaded here: this dataset (~85k+ rows and growing) is not read
+        # anywhere in the main dashboard template — it was being fetched and
+        # cached on every refresh for nothing, which is what was pushing this
+        # app over Render's memory limit. The ShipBob D2C Live page (/shipbob/)
+        # has its own route and fetches this data independently.
+        data['shipbob_d2c'] = {'rows': [], 'monthly': {}, 'kpis': {}, 'months': [], 'channels': {},
+                               'pivot1': {}, 'pivot1_months': []}
 
         # Enrich both sources with shared, backend-owned metrics. Keep the
         # previous good snapshot available if a future refresh fails entirely.
